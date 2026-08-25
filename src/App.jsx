@@ -1,167 +1,49 @@
-import { useState } from 'react';
-import Dashboard from './Dashboard';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Sidebar from './Sidebar';
+
+// 1. استدعاء المكونات (تأكدي من وجود هذه الملفات في مجلد src)
+import Dashboard from './Dashboard';                   // أو الصفحة الرئيسية لديكِ
 import ApplicationsList from './ApplicationsList';
 import PeopleList from './PeopleList';
 import UsersList from './UsersList';
-import ReplacementLicense from './ReplacementLicense';
-import RenewLicense from './RenewLicense';
-import InternationalLicenses from './InternationalLicenses';
+
+import RenewLicense from './RenewLicense';             // تجديد رخصة
+import ReplacementLicense from './ReplacementLicense'; // بدل تالف / ضائع
+import IssueInternationalLicense from './InternationalLicenses'; // إصدار دولية
+import InternationalLicensesList from './InternationalLicensesList'; // قائمة الدولية
+import DetainLicense from './DetainLicense';
+import ReleaseLicense from './ReleaseLicense';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
-
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return <Dashboard />;
-      case 'applications':
-        return <ApplicationsList />;
-      case 'people':
-        return <PeopleList />;
-      case 'users':
-        return <UsersList />;
-      case 'renew':
-        return <RenewLicense />;
-      case 'replacement':
-        return <ReplacementLicense />;
-      case 'international':
-        return <InternationalLicenses />;
-      default:
-        return <Dashboard />;
-    }
-  };
-
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', direction: 'rtl', fontFamily: 'system-ui, sans-serif' }}>
-      
-      {/* القائمة الجانبية Sidebar */}
-      <aside style={sidebarStyle}>
-        
-        {/* شعار التطبيق */}
-        <div style={brandStyle}>
-          🚗 LicenFlow
-        </div>
+    <Router>
+      <div dir="rtl" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', fontFamily: 'sans-serif' }}>
+        {/* القائمة الجانبية يمين الشاشة */}
+        <Sidebar />
 
-        {/* قسم الشاشات الرئيسية */}
-        <div style={sectionLabelStyle}>الرئيسية</div>
+        {/* محتوى الصفحة الرئيسي */}
+        <main style={{ flex: 1, padding: '25px', overflowY: 'auto' }}>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/applications" element={<ApplicationsList />} />
+            <Route path="/people" element={<PeopleList />} />
+            <Route path="/users" element={<UsersList />} />
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('dashboard')}
-          style={activeTab === 'dashboard' ? activeBtnStyle : navBtnStyle}
-        >
-          📊 لوحة التحكم
-        </button>
+            {/* خدمات الرخص */}
+            <Route path="/licenses/renew" element={<RenewLicense />} />
+            <Route path="/licenses/replacement" element={<ReplacementLicense />} />
+            <Route path="/licenses/international/issue" element={<IssueInternationalLicense />} />
+            <Route path="/licenses/international/list" element={<InternationalLicensesList />} />
+            
+            {/* الحجز وفك الحجز */}
+            <Route path="/licenses/detain" element={<DetainLicense />} />
+            <Route path="/licenses/release" element={<ReleaseLicense />} />
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('applications')}
-          style={activeTab === 'applications' ? activeBtnStyle : navBtnStyle}
-        >
-          📑 طلبات الرخص
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('people')}
-          style={activeTab === 'people' ? activeBtnStyle : navBtnStyle}
-        >
-          👥 إدارة الأشخاص
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('users')}
-          style={activeTab === 'users' ? activeBtnStyle : navBtnStyle}
-        >
-          🔐 إدارة المستخدمين
-        </button>
-
-        {/* قسم خدمات الرخص */}
-        <div style={{ ...sectionLabelStyle, marginTop: '16px' }}>خدمات الرخص</div>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('renew')}
-          style={activeTab === 'renew' ? activeBtnStyle : navBtnStyle}
-        >
-          🔄 تجديد رخصة قيادة
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('replacement')}
-          style={activeTab === 'replacement' ? activeBtnStyle : navBtnStyle}
-        >
-          📋 بدل (تالف / ضائع)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('international')}
-          style={activeTab === 'international' ? activeBtnStyle : navBtnStyle}
-        >
-          🌐 رخص قيادة دولية
-        </button>
-
-      </aside>
-
-      {/* منطقة عرض المحتوى الرئيسي */}
-      <main style={{ flex: 1, backgroundColor: '#f8fafc', overflowY: 'auto', padding: '24px' }}>
-        {renderContent()}
-      </main>
-
-    </div>
+            {/* مسار احتياطي للتعامل مع أي رابط غير معروف */}
+            <Route path="*" element={<h3 style={{ textAlign: 'center', marginTop: '50px' }}>الصفحة غير موجودة</h3>} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
   );
 }
-
-// 🎨 التنسيقات (Styles)
-const sidebarStyle = {
-  width: '250px',
-  backgroundColor: '#0f172a',
-  padding: '24px 12px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-  boxShadow: '2px 0 8px rgba(0,0,0,0.1)'
-};
-
-const brandStyle = {
-  fontSize: '22px',
-  fontWeight: 'bold',
-  marginBottom: '24px',
-  color: '#38bdf8',
-  textAlign: 'center',
-  letterSpacing: '0.5px'
-};
-
-const sectionLabelStyle = {
-  color: '#64748b',
-  fontSize: '11px',
-  fontWeight: 'bold',
-  textTransform: 'uppercase',
-  padding: '0 12px 8px 12px',
-};
-
-const navBtnStyle = {
-  padding: '10px 14px',
-  backgroundColor: 'transparent',
-  color: '#94a3b8',
-  border: 'none',
-  borderRadius: '6px',
-  cursor: 'pointer',
-  textAlign: 'right',
-  fontSize: '14px',
-  fontWeight: '500',
-  transition: 'all 0.2s ease',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px'
-};
-
-const activeBtnStyle = {
-  ...navBtnStyle,
-  backgroundColor: '#0284c7',
-  color: '#ffffff',
-  fontWeight: 'bold',
-};
