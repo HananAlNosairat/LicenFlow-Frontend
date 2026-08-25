@@ -3,6 +3,7 @@ import ApplicationDetailsModal from './ApplicationDetailsModal';
 import ShowLicenseCardModal from './ShowLicenseCardModal';
 import ScheduleTestModal from './ScheduleTestModal';
 import IssueLicenseModal from './IssueLicenseModal';
+import NewLocalApplicationModal from './NewLocalApplicationModal';
 
 export default function ApplicationsList() {
   const [applications, setApplications] = useState([]);
@@ -12,7 +13,7 @@ export default function ApplicationsList() {
   const [activeMenuId, setActiveMenuId] = useState(null);
 
   // حالات فتح المودالات
-  const [activeModal, setActiveModal] = useState(null); // 'details' | 'license' | 'schedule' | 'issue'
+  const [activeModal, setActiveModal] = useState(null); // 'details' | 'license' | 'schedule' | 'issue' | 'newApp'
   const [selectedAppId, setSelectedAppId] = useState(null);
 
   const API_BASE_URL = 'http://localhost:5290/api';
@@ -36,11 +37,34 @@ export default function ApplicationsList() {
     }
   };
 
+  // دالة إلغاء الطلب
+  const handleCancelApplication = async (appId) => {
+    if (!window.confirm(`هل أنت تأكد من رغبتك في إلغاء الطلب رقم #${appId}؟`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/LocalApplications/Cancel/${appId}`, {
+        method: 'PUT', // أو POST بحسب تصميم الـ EndPoint لديك
+      });
+
+      if (!res.ok) {
+        throw new Error('فشل إلغاء الطلب.');
+      }
+
+      alert('تم إلغاء الطلب بنجاح.');
+      setActiveMenuId(null);
+      loadApplications(); // إعادة تحميل القائمة لتحديث الحالة إلى Cancelled
+    } catch (err) {
+      alert(err.message || 'حدث خطأ أثناء إلغاء الطلب.');
+    }
+  };
+
   const toggleMenu = (id) => {
     setActiveMenuId((prev) => (prev === id ? null : id));
   };
 
-  const openModal = (type, appId) => {
+  const openModal = (type, appId = null) => {
     setSelectedAppId(appId);
     setActiveModal(type);
     setActiveMenuId(null);
@@ -53,11 +77,21 @@ export default function ApplicationsList() {
 
   return (
     <div style={containerStyle}>
+      {/* هيدر الصفحة والتحكم بالطلبات */}
       <div style={headerContainerStyle}>
         <h2 style={{ color: '#0f172a', margin: 0 }}>متابعة وإدارة طلبات رخص القيادة المحلية</h2>
-        <button type="button" onClick={loadApplications} style={refreshBtnStyle}>
-          🔄 تحديث القائمة
-        </button>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button 
+            type="button" 
+            onClick={() => openModal('newApp')} 
+            style={addBtnStyle}
+          >
+            ➕ إضافة طلب رخصة جديد
+          </button>
+          <button type="button" onClick={loadApplications} style={refreshBtnStyle}>
+            🔄 تحديث القائمة
+          </button>
+        </div>
       </div>
 
       {errorMsg && <div style={errorBannerStyle}>{errorMsg}</div>}
@@ -83,7 +117,6 @@ export default function ApplicationsList() {
               {applications.map((app) => {
                 const appId = app.localDrivingLicenseApplicationID || app.LocalDrivingLicenseApplicationID;
                 
-                // تغطية كافة المسميات المحتملة لحقل الاختبارات المجتازة القادمة من الـ API
                 const passedCount = 
                   app.passedTests ?? 
                   app.PassedTests ?? 
@@ -126,7 +159,7 @@ export default function ApplicationsList() {
                         ⚙️ الإجراءات ▾
                       </button>
 
-                      {/* منطق الخيارات الشرطية الصارم */}
+                      {/* منطق الخيارات الشرطية */}
                       {activeMenuId === appId && (
                         <div style={menuDropdownStyle}>
                           {/* 1. الطلبات المكتملة: عرض بطاقة الرخصة فقط */}
@@ -140,7 +173,7 @@ export default function ApplicationsList() {
                             </button>
                           )}
 
-                          {/* 2. الطلبات المنسحبة / الملغاة: عرض تفاصيل الطلب فقط */}
+                          {/* 2. الطلبات الملغاة: عرض تفاصيل الطلب فقط */}
                           {isCancelled && (
                             <button
                               type="button"
@@ -181,6 +214,15 @@ export default function ApplicationsList() {
                                   🎓 إصدار الرخصة
                                 </button>
                               )}
+
+                              {/* خيار إلغاء الطلب */}
+                              <button
+                                type="button"
+                                onClick={() => handleCancelApplication(appId)}
+                                style={{ ...menuItemStyle, color: '#dc2626' }}
+                              >
+                                🚫 إلغاء الطلب
+                              </button>
                             </>
                           )}
                         </div>
@@ -194,7 +236,16 @@ export default function ApplicationsList() {
         </div>
       )}
 
-      {/* المودالات المربوطة بالأدوار المعرفة */}
+      {/* مودال إضافة طلب رخصة جديد */}
+      {activeModal === 'newApp' && (
+        <NewLocalApplicationModal
+          isOpen={true}
+          onClose={closeModal}
+          onRefresh={loadApplications}
+        />
+      )}
+
+      {/* المودالات المربوطة للأدوار المختلفة */}
       {activeModal === 'details' && (
         <ApplicationDetailsModal
           isOpen={true}
@@ -234,10 +285,11 @@ export default function ApplicationsList() {
   );
 }
 
-// تنسيقات الصفحة
+// التنسيقات
 const containerStyle = { padding: '24px', direction: 'rtl', fontFamily: 'sans-serif' };
 const headerContainerStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' };
-const refreshBtnStyle = { padding: '8px 16px', backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' };
+const addBtnStyle = { padding: '8px 16px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' };
+const refreshBtnStyle = { padding: '8px 16px', backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px' };
 const tableStyle = { width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', borderRadius: '8px', overflow: 'visible', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' };
 const thTrStyle = { backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0' };
 const thStyle = { padding: '12px', textAlign: 'right', color: '#334155', fontSize: '14px', fontWeight: 'bold' };
