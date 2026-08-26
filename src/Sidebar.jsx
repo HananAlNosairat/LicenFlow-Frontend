@@ -1,66 +1,139 @@
-import { Link, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 export default function Sidebar() {
-  const location = useLocation();
-
-  const sidebarStyle = {
-    width: '250px',
-    backgroundColor: '#0f172a',
-    color: '#ffffff',
-    minHeight: '100vh',
-    padding: '20px 15px',
-    boxSizing: 'border-box',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    borderLeft: '1px solid #1e293b'
-  };
-
-  const sectionHeaderStyle = {
-    color: '#94a3b8',
-    fontSize: '13px',
-    margin: '18px 0 8px 0',
-    paddingRight: '10px',
-    fontWeight: 'bold'
-  };
-
-  const getLinkStyle = (path) => {
-    const isActive = location.pathname === path;
-    return {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '12px',
-      color: isActive ? '#ffffff' : '#cbd5e1',
-      backgroundColor: isActive ? '#0284c7' : 'transparent',
-      textDecoration: 'none',
-      padding: '10px 14px',
-      borderRadius: '8px',
-      fontSize: '15px',
-      fontWeight: isActive ? 'bold' : 'normal',
-      transition: 'background-color 0.2s'
-    };
-  };
+  const menuSections = [
+    {
+      title: 'الرئيسية والنظام',
+      items: [
+        { path: '/', label: 'لوحة التحكم', icon: '📊' },
+        { path: '/applications', label: 'طلبات الرخص', icon: '📝' },
+        { path: '/people', label: 'إدارة الأشخاص', icon: '👥' },
+        { path: '/users', label: 'إدارة المستخدمين', icon: '🔐' },
+      ],
+    },
+    {
+      title: 'خدمات الرخص',
+      items: [
+        { path: '/licenses/renew', label: 'تجديد رخصة قيادة', icon: '🔄' },
+        { path: '/licenses/replacement', label: 'بدل (تالف / ضائع)', icon: '📄' },
+        { path: '/licenses/international/issue', label: 'إصدار رخصة دولية', icon: '🌐' },
+        { path: '/licenses/international/list', label: 'قائمة الرخص الدولية', icon: '📋' },
+      ],
+    },
+    {
+      title: 'الحجز وفك الحجز',
+      items: [
+        { path: '/licenses/detain', label: 'حجز رخصة', icon: '🔒' },
+        { path: '/licenses/release', label: 'فك حجز رخصة', icon: '🔓' },
+      ],
+    },
+  ];
 
   return (
-    <aside style={sidebarStyle}>
-      <div style={{ fontSize: '20px', fontWeight: 'bold', textAlign: 'center', marginBottom: '15px', color: '#f8fafc' }}>
-        🚗 LicenFlow
+    <aside
+      style={{
+        width: '260px',
+        backgroundColor: '#0f172a',
+        color: '#f8fafc',
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '20px 14px',
+        boxSizing: 'border-box',
+        boxShadow: '-2px 0 10px rgba(0, 0, 0, 0.1)',
+        minHeight: '100vh',
+      }}
+    >
+      {/* الشعار - Logo */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '10px 12px 24px 12px',
+          borderBottom: '1px solid #1e293b',
+          marginBottom: '16px',
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: '#0284c7',
+            width: '38px',
+            height: '38px',
+            borderRadius: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '20px',
+          }}
+        >
+          🚘
+        </div>
+        <div>
+          <h1 style={{ fontSize: '20px', fontWeight: 'bold', margin: 0, color: '#ffffff', letterSpacing: '0.5px' }}>
+            LicenFlow
+          </h1>
+          <span style={{ fontSize: '11px', color: '#94a3b8' }}>نظام إدارة الرخص</span>
+        </div>
       </div>
 
-      <Link to="/" style={getLinkStyle('/')}>📊 لوحة التحكم</Link>
-      <Link to="/applications" style={getLinkStyle('/applications')}>📝 طلبات الرخص</Link>
-      <Link to="/people" style={getLinkStyle('/people')}>👥 إدارة الأشخاص</Link>
-      <Link to="/users" style={getLinkStyle('/users')}>🔐 إدارة المستخدمين</Link>
+      {/* عناصر القائمة */}
+      <nav style={{ flex: 1, overflowY: 'auto' }}>
+        {menuSections.map((section, idx) => (
+          <div key={idx} style={{ marginBottom: '20px' }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontWeight: '700',
+                color: '#64748b',
+                textTransform: 'uppercase',
+                padding: '0 12px 8px 12px',
+                letterSpacing: '0.5px',
+              }}
+            >
+              {section.title}
+            </div>
 
-      <div style={sectionHeaderStyle}>خدمات الرخص</div>
-      <Link to="/licenses/renew" style={getLinkStyle('/licenses/renew')}>🔄 تجديد رخصة قيادة</Link>
-      <Link to="/licenses/replacement" style={getLinkStyle('/licenses/replacement')}>📋 بدل (تالف / ضائع)</Link>
-      <Link to="/licenses/international/issue" style={getLinkStyle('/licenses/international/issue')}>🌐 أصدار رخصة دولية</Link>
-      <Link to="/licenses/international/list" style={getLinkStyle('/licenses/international/list')}>📄 قائمة الرخص الدولية</Link>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === '/'}
+                  style={({ isActive }) => ({
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    textDecoration: 'none',
+                    fontSize: '14px',
+                    fontWeight: isActive ? '600' : '400',
+                    color: isActive ? '#ffffff' : '#cbd5e1',
+                    backgroundColor: isActive ? '#0284c7' : 'transparent',
+                    transition: 'all 0.15s ease-in-out',
+                  })}
+                >
+                  <span style={{ fontSize: '16px' }}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
 
-      <div style={sectionHeaderStyle}>حجز وفك الحجز</div>
-      <Link to="/licenses/detain" style={getLinkStyle('/licenses/detain')}>🔒 حجز رخصة</Link>
-      <Link to="/licenses/release" style={getLinkStyle('/licenses/release')}>🔓 فك حجز رخصة</Link>
+      {/* تذييل القائمة الجانبية */}
+      <div
+        style={{
+          borderTop: '1px solid #1e293b',
+          paddingTop: '14px',
+          fontSize: '11px',
+          color: '#64748b',
+          textAlign: 'center',
+        }}
+      >
+        LicenFlow v1.0 • 2026
+      </div>
     </aside>
   );
 }

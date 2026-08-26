@@ -39,7 +39,11 @@ export default function Dashboard() {
   return (
     <div style={{ padding: '30px', direction: 'rtl', fontFamily: 'sans-serif' }}>
       <h1 style={{ color: '#0f172a', marginBottom: '8px' }}>لوحة التحكم - LicenFlow 🚗</h1>
-      <p style={{ color: '#64748b', marginBottom: '30px' }}>ملخص عام لنظام إحصائيات الرخص</p>
+      <p style={{ color: '#64748b', marginBottom: '30px' }}></p>
+      <p style={{ color: '#64748b', marginBottom: '30px' }}></p>
+      <p style={{ color: '#64748b', marginBottom: '30px' }}></p>
+      <p style={{ color: '#64748b', marginBottom: '30px' }}></p>
+
 
       {loading ? (
         <div style={{ padding: '20px', color: '#64748b' }}>جاري جلب البيانات...</div>
