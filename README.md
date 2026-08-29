@@ -74,6 +74,17 @@ src/
 ├── App.jsx                       # Main application layout, routing & header
 ├── index.js                      # Application entry point
 └── App.css                       # Global styles & resets
+```
+
+
+## 🎬 Video Demo
+
+[![Watch Application Demo]
+`https://drive.google.com/file/d/1LloUIEXaGRrMO0gUmU8wYnSUBZmYFH_5/view?usp=drive_link`
+
+> **Thank you for watching!**  
+> *Note: This demo highlights key features of the application. For full workflows and implementation details, please explore the repository code.*
+
 
 💻 Developer
 Developed and maintained by Hanan.
